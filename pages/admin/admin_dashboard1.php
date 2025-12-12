@@ -1,10 +1,10 @@
 <?php
 session_start();
-require 'connect.php';
+require_once __DIR__ . '/../../connect.php';
 
 // Check if the user is an admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Admin') {
-    header("Location: login.php");
+    header("Location: ../../public/login.php");
     exit;
 }
 

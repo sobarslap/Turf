@@ -1,10 +1,11 @@
 <?php
 session_start();
-include('connect.php');
-require 'vendor/autoload.php';
+require_once __DIR__ . '/../connect.php';
+// Note: PHPMailer removed - install with composer if needed
+// require 'vendor/autoload.php';
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
+// use PHPMailer\PHPMailer\PHPMailer;
+// use PHPMailer\PHPMailer\Exception;
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Get form data
@@ -20,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (!$turf_id || !$user_id || !$booking_date || !$time_slot) {
         echo "<div class='message-container error'>
                 <div class='message-text'>Missing required fields</div>
-                <button onclick='window.location.href=\"user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
+                <button onclick='window.location.href=\"../pages/user/user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
               </div>";
         exit;
     }
@@ -43,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
            
             echo "<div class='message-container error'>
                     <div class='message-text'>The selected time slot is already booked.</div>
-                    <button onclick='window.location.href=\"user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
+                    <button onclick='window.location.href=\"../pages/user/user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
                   </div>";
             exit;  
         }
@@ -73,20 +74,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
         $conn->commit();
 
-        $user_email_query = "SELECT email FROM users WHERE user_id = ?";
-        $email_stmt = $conn->prepare($user_email_query);
-        $email_stmt->bind_param("i", $user_id);
-        $email_stmt->execute();
-        $email_result = $email_stmt->get_result();
-        $user_email = $email_result->fetch_assoc()['email'];
-
-        
+        // Get turf name for confirmation message
         $turf_name_query = "SELECT turf_name FROM turfs WHERE turf_id = ?";
         $turf_stmt = $conn->prepare($turf_name_query);
         $turf_stmt->bind_param("i", $turf_id);
         $turf_stmt->execute();
         $turf_result = $turf_stmt->get_result();
         $turf_name = $turf_result->fetch_assoc()['turf_name'];
+
+        // Email sending disabled - uncomment if PHPMailer is installed
+        /*
+        $user_email_query = "SELECT email FROM users WHERE user_id = ?";
+        $email_stmt = $conn->prepare($user_email_query);
+        $email_stmt->bind_param("i", $user_id);
+        $email_stmt->execute();
+        $email_result = $email_stmt->get_result();
+        $user_email = $email_result->fetch_assoc()['email'];
 
         $mail = new PHPMailer(true);
 
@@ -100,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port = 587;
 
-            $mail->setFrom('findyourturf00@gmail.com', 'FindYourTurf');
+            $mail->setFrom('findyourturf00@gmail.com', 'Instant Turf');
             $mail->addAddress($user_email); // Add recipient
             $mail->isHTML(true);
             $mail->Subject = "Congratulations! Your Turf Booking is Successful";
@@ -110,26 +113,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <p><strong>Booking Date:</strong> {$booking_date}</p>
                 <p><strong>Time Slot:</strong> {$time_slot}</p>
                 <p><strong>Payment Method:</strong> {$payment_method}</p>
-                <p><strong>Amount Paid:</strong> ₹{$amount}</p>
+                <p><strong>Amount Paid:</strong> {$amount} BDT</p>
                 <p><strong>Transaction ID:</strong> {$transaction_id}</p>
-                <p>Thank you for booking with FindYourTurf. Have a great time!</p>
+                <p>Thank you for booking with Instant Turf. Have a great time!</p>
             ";
 
             $mail->send();
         } catch (Exception $e) {
-            echo "<script>alert('Booking successful, but email sending failed: {$mail->ErrorInfo}');</script>";
+            // Email failed but booking succeeded
         }
+        */
 
         echo "<div class='message-container success'>
-                <div class='message-text'>Booking confirmed successfully!</div>
-                <button onclick='window.location.href=\"user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
+                <div class='message-text'>Booking confirmed successfully for " . htmlspecialchars($turf_name) . " on " . date('M d, Y', strtotime($booking_date)) . " at " . $time_slot . "</div>
+                <button onclick='window.location.href=\"../pages/user/user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
               </div>";
 
     } catch (Exception $e) {
         $conn->rollback();
         echo "<div class='message-container error'>
                 <div class='message-text'>Error: " . htmlspecialchars($e->getMessage()) . "</div>
-                <button onclick='window.location.href=\"user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
+                <button onclick='window.location.href=\"../pages/user/user_dashboard.php\"' class='back-btn'>Back to Dashboard</button>
               </div>";
     } finally {
         if (isset($check_stmt)) $check_stmt->close();
