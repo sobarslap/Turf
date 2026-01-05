@@ -669,6 +669,7 @@
                 <li><a href="#" class="nav-link active">Home</a></li>
                 <li><a href="#features" class="nav-link">Features</a></li>
                 <li><a href="#gallery" class="nav-link">Gallery</a></li>
+                <li><a href="tournaments.php" class="nav-link">Tournaments</a></li>
                 <li><a href="#" class="nav-link" onclick="toggleContact()">Contact</a></li>
                 <li><a href="login.php" class="btn btn-outline btn-sm">Log In</a></li>
                 <li><a href="signup.php" class="btn btn-primary btn-sm">Sign Up</a></li>
@@ -860,6 +861,7 @@
             <div class="footer-links">
                 <a href="#">Home</a>
                 <a href="#features">Features</a>
+                <a href="tournaments.php">Tournaments</a>
                 <a href="#" onclick="toggleContact()">Contact</a>
                 <a href="login.php">Login</a>
                 <a href="signup.php">Sign Up</a>

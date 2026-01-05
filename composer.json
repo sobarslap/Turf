@@ -1,0 +1,22 @@
+{
+    "name": "turf/instant-turf",
+    "description": "Instant Turf - Turf Booking Management System",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=7.4"
+    },
+    "config": {
+        "process-timeout": 0
+    },
+    "scripts": {
+        "dev": "@php -S localhost:8000 -t .",
+        "serve": "@php -S localhost:8000 -t .",
+        "start": "@php -S localhost:8000 -t ."
+    },
+    "scripts-descriptions": {
+        "dev": "Start the development server on http://localhost:8000",
+        "serve": "Start the development server on http://localhost:8000",
+        "start": "Start the development server on http://localhost:8000"
+    }
+}

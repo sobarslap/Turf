@@ -29,9 +29,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = mysqli_query($conn, $query);
 
         if ($row = mysqli_fetch_assoc($result)) {
-            // Insert into tournaments table
-            $insert_query = "INSERT INTO tournaments (turf_id, tournament_name, start_date, end_date, description)
-                             VALUES ('{$row['turf_id']}', '{$row['tournament_name']}', '{$row['start_date']}', '{$row['end_date']}', '{$row['description']}')";
+            // Insert into tournaments table with ticket_price and max_participants
+            $ticket_price = floatval($row['ticket_price'] ?? 0);
+            $max_participants = intval($row['max_participants'] ?? 100);
+            
+            $insert_query = "INSERT INTO tournaments (turf_id, tournament_name, start_date, end_date, description, ticket_price, max_participants, created_at)
+                             VALUES ('{$row['turf_id']}', '{$row['tournament_name']}', '{$row['start_date']}', '{$row['end_date']}', '{$row['description']}', '$ticket_price', '$max_participants', NOW())";
             mysqli_query($conn, $insert_query);
 
             // Update request status
@@ -525,8 +528,9 @@ $result = mysqli_query($conn, $query);
                                 <th>ID</th>
                                 <th>Turf</th>
                                 <th>Tournament Name</th>
-                                <th>Start Date</th>
-                                <th>End Date</th>
+                                <th>Dates</th>
+                                <th>Ticket Price</th>
+                                <th>Max Tickets</th>
                                 <th>Description</th>
                                 <th>Actions</th>
                             </tr>
@@ -537,8 +541,11 @@ $result = mysqli_query($conn, $query);
                                     <td>#<?php echo htmlspecialchars($row['request_id']); ?></td>
                                     <td><?php echo htmlspecialchars($row['turf_name'] ?? 'Turf #' . $row['turf_id']); ?></td>
                                     <td><strong><?php echo htmlspecialchars($row['tournament_name']); ?></strong></td>
-                                    <td><?php echo date('M d, Y', strtotime($row['start_date'])); ?></td>
-                                    <td><?php echo date('M d, Y', strtotime($row['end_date'])); ?></td>
+                                    <td>
+                                        <?php echo date('M d', strtotime($row['start_date'])); ?> - <?php echo date('M d, Y', strtotime($row['end_date'])); ?>
+                                    </td>
+                                    <td>৳<?php echo number_format($row['ticket_price'] ?? 0, 2); ?></td>
+                                    <td><?php echo number_format($row['max_participants'] ?? 0); ?></td>
                                     <td class="description-cell" title="<?php echo htmlspecialchars($row['description']); ?>">
                                         <?php echo htmlspecialchars($row['description']); ?>
                                     </td>

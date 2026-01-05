@@ -54,6 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tournament_name = trim($_POST['tournament_name']);
     $start_date = $_POST['start_date'];
     $end_date = $_POST['end_date'];
+    $ticket_price = floatval($_POST['ticket_price']);
+    $max_participants = intval($_POST['max_participants']);
     $description = trim($_POST['description']);
 
     // Validate turf belongs to owner
@@ -67,11 +69,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error_message = "Invalid turf selected.";
     } elseif (strtotime($end_date) < strtotime($start_date)) {
         $error_message = "End date must be after start date.";
+    } elseif ($ticket_price < 0) {
+        $error_message = "Ticket price cannot be negative.";
+    } elseif ($max_participants < 1) {
+        $error_message = "Max participants must be at least 1.";
     } else {
-        $query = "INSERT INTO tournament_requests (turf_id, owner_id, tournament_name, start_date, end_date, description)
-                  VALUES (?, ?, ?, ?, ?, ?)";
+        $query = "INSERT INTO tournament_requests (turf_id, owner_id, tournament_name, start_date, end_date, description, ticket_price, max_participants)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $conn->prepare($query);
-        $stmt->bind_param("iissss", $turf_id, $owner_id, $tournament_name, $start_date, $end_date, $description);
+        $stmt->bind_param("iissssdi", $turf_id, $owner_id, $tournament_name, $start_date, $end_date, $description, $ticket_price, $max_participants);
         
         if ($stmt->execute()) {
             $success_message = "Tournament request submitted successfully! Waiting for admin approval.";
@@ -537,6 +543,19 @@ if (isset($_GET['success'])) {
                                 </div>
                             </div>
                             
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div class="form-group">
+                                    <label class="form-label">Ticket Price (BDT)</label>
+                                    <input type="number" name="ticket_price" class="form-input" min="0" step="0.01" placeholder="e.g., 500" required>
+                                    <small style="color: var(--gray-500); font-size: 0.75rem;">Price per ticket for spectators</small>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Max Participants</label>
+                                    <input type="number" name="max_participants" class="form-input" min="1" max="10000" placeholder="e.g., 100" required>
+                                    <small style="color: var(--gray-500); font-size: 0.75rem;">Maximum number of tickets available</small>
+                                </div>
+                            </div>
+                            
                             <div class="form-group">
                                 <label class="form-label">Description (Optional)</label>
                                 <textarea name="description" class="form-input" rows="4" placeholder="Describe the tournament, rules, prizes, etc."></textarea>
@@ -604,6 +623,22 @@ if (isset($_GET['success'])) {
                                             <polyline points="12 5 19 12 12 19"></polyline>
                                         </svg>
                                         <?php echo date('d M Y', strtotime($request['end_date'])); ?>
+                                    </span>
+                                </div>
+                                <div class="request-dates" style="margin-top: 0.5rem;">
+                                    <span class="request-date">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                        </svg>
+                                        ৳<?php echo number_format($request['ticket_price'] ?? 0, 2); ?>/ticket
+                                    </span>
+                                    <span class="request-date">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                        </svg>
+                                        Max: <?php echo number_format($request['max_participants'] ?? 0); ?> tickets
                                     </span>
                                 </div>
                                 <?php if (!empty($request['description'])): ?>
